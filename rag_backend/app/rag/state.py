@@ -24,6 +24,10 @@ class EvidenceGrade(BaseModel):
     )
 
 
+class RewrittenQuery(BaseModel):
+    rewritten_query: str = Field(min_length=2, max_length=3000)
+
+
 class AgentState(TypedDict):
     """
     Represents the state of the agent, including the question, retrieved documents, and routing decision.

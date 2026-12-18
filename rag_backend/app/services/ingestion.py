@@ -4,12 +4,6 @@ from pathlib import Path
 from typing import Any, List, Iterable
 
 from langchain_core.documents import Document
-from langchain_text_splitters import RecursiveCharacterTextSplitter
-from langchain_community.document_loaders import (
-    PyPDFLoader,
-    TextLoader,
-)
-from docx import Document as DocxDocument
 
 SUPPORTED_FILE_TYPES = {".pdf", ".txt", ".csv", ".md", ".json", ".docx"}
 
@@ -87,10 +81,14 @@ def load_documents_from_file(file_path: Path) -> List[Document]:
         raise FileNotFoundError(f"File does not exist: {file_path}")
 
     if suffix == ".pdf":
+        from langchain_community.document_loaders import PyPDFLoader
+
         return PyPDFLoader(str(file_path)).load()
     elif suffix in [".txt", ".md"]:
-        return TextLoader(str(file_path), encoding="utf-8").load()
+        return [Document(page_content=file_path.read_text(encoding="utf-8"), metadata={"source": str(file_path)})]
     elif suffix == ".docx":
+        from docx import Document as DocxDocument
+
         docx = DocxDocument(str(file_path))
         text = "\n".join([para.text for para in docx.paragraphs if para.text.strip()])
         return [Document(page_content=text, metadata={"source": str(file_path)})]
@@ -116,6 +114,8 @@ def chunk_documents(
     Returns:
         List[Document]: A list of chunked documents.
     """
+    from langchain_text_splitters import RecursiveCharacterTextSplitter
+
     text_splitter = RecursiveCharacterTextSplitter(
         chunk_size=chunk_size,
         chunk_overlap=chunk_overlap,

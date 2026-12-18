@@ -89,12 +89,22 @@ In VS Code, select `rag_backend/ragenv` as the notebook kernel.
 Create `rag_backend/.env` locally and do not commit it:
 
 ```dotenv
-TAVILY_DEV_API_KEY=your_tavily_key
+TAVILY_API_KEY=your_tavily_key
 PINECONE_API_KEY=your_pinecone_key
-GROQ_DEV_API_KEY=your_groq_key
+GROQ_API_KEY=your_groq_key
 ```
 
 The repository `.gitignore` excludes environment files. Never place real API keys in the notebook or README.
+
+## Running the FastAPI backend
+
+The notebook variables above are not a complete API configuration. The API also needs `GROQ_MODEL`, `RAG_SERVICE_SECRET`, and, for retrieval, `PINECONE_INDEX_NAME`. Uploads additionally need `ADMIN_API_KEY`. FastAPI accepts either `GROQ_API_KEY` or the existing `GROQ_DEV_API_KEY` name. If both are set in the same settings source, `GROQ_DEV_API_KEY` takes precedence. Choose a Groq model available to your account that supports the graph's JSON decisions.
+
+From `rag_backend`, with the virtual environment active, you can start the API using `uvicorn app.main:app --reload --host 127.0.0.1 --port 8000`. It loads `rag_backend/.env`; process variables override file settings. Restart the server after changing configuration. Keep `APP_ENV=development` for local testing, since `APP_ENV=test` disables environment file loading and hosted environments require PostgreSQL.
+
+The API runs its own graph and does not require executing notebook cells. A healthy `/api/v1/health` confirms the API process is responding, not that provider configuration or the knowledge base is ready. A first chat with `{"question":"Hello"}` tests the model path if routed to a direct response. Company questions also require a compatible Pinecone index, the same namespace used for ingestion, and indexed documents.
+
+You can follow the [first live API test sequence](rag_backend/BACKEND.md#first-live-api-test) for the required settings, conditional index provisioning, document upload, JSON chat, and streaming checks. The audit migration and PostgreSQL verification scripts are not prerequisites for a local chat.
 
 ## Running the notebook
 
